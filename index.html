@@ -553,6 +553,24 @@ input,textarea,select{font-family:inherit;font-size:15px;color:var(--text)}
 .ef-ing{background:#FAFCF6;border-radius:16px;padding:2px 12px}
 .ef-ing-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #F0F6ED}
 .ef-ing-row:last-child{border-bottom:0}
+.ef-ing.aux{background:#FCFBF2}
+.ef-ing.aux .ef-num{background:#F8F5E6;color:#BDB68E}
+.ef-hint{font-size:10.5px;color:#ADB9A4;margin:7px 2px 0;line-height:1.65}
+.ef-unit{border:0;background:transparent;font-family:inherit;width:56px;flex:none;text-align:center;color:#4E5A48;font-size:13px;padding:3px 0;border-radius:8px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ef-unit.empty{color:#C6D2C3}
+.ef-unit:active{background:#EFF7EA}
+.ugrp{margin:14px 0 2px}
+.ugrp .gt{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#8E9A86;margin:0 0 9px}
+.ugrp .gt i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block;font-style:normal}
+.uchips{display:flex;flex-wrap:wrap;gap:8px}
+.uchip{min-width:50px;padding:8px 12px;border-radius:12px;background:#F7FAF5;border:1px solid #EFF5EA;color:#4E5A48;font-size:13.5px;font-weight:500;font-family:inherit}
+.uchip.on{background:#E8F7F0;border-color:#BFE7D5;color:#2E9A73;font-weight:700}
+.uchip.custom{background:#FFF8E8;border-color:#FFE7B8;color:#A9791F;font-weight:600}
+.usearch{padding:2px 0 4px}
+.dp-sec .sh{font-size:10.5px;font-weight:400;color:#ADB9A4;margin-left:6px}
+.dp-ing.aux .ci{border-bottom:1px dashed #F1F7EF}
+.dp-ing.aux .ci b{font-weight:500;font-size:13.5px;color:#6E7A66}
+.dp-ing.aux .ct{background:#F8F5E6;color:#BDB68E}
 .ef-num{width:26px;height:26px;flex:none;border-radius:9px;background:#F1F9F2;color:#8FBE9F;font-size:12px;font-weight:700;font-style:normal;display:flex;align-items:center;justify-content:center}
 .ef-in{border:0;outline:0;background:transparent;font-family:inherit;color:#3F473E;font-size:14px;padding:2px 0;min-width:0}
 .ef-in.n{flex:1;font-weight:600}
@@ -631,7 +649,9 @@ input,textarea,select{font-family:inherit;font-size:15px;color:var(--text)}
 .sh-head .x{width:28px;height:28px;border-radius:50%;background:#F6F0EA;color:#8A9683;display:flex;align-items:center;justify-content:center;font-size:15px}
 .note-ta::placeholder{font-size:12.5px !important;color:#C2CDBA !important;font-weight:400;letter-spacing:.2px}
 .note-ta::-webkit-input-placeholder{font-size:12.5px !important;color:#C2CDBA !important;font-weight:400}
-.sh-body{padding:6px 18px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sh-body{padding:6px 18px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html.sheet-open #efScroll,html.sheet-open #dpScroll,html.sheet-open #meScroll,html.sheet-open #view{overflow:hidden !important;touch-action:none}
+html.sheet-open .sheet,html.sheet-open .sh-body{touch-action:pan-y}
 .sh-foot{padding:12px 18px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;border-radius:0 0 24px 24px}
 .btn-main{
   width:100%;height:48px;border-radius:15px;background:linear-gradient(135deg,#7FD2B4,#46AE86);color:#fff;
@@ -984,7 +1004,7 @@ function bunnyArt(cls){
 }
 var TITLES={home:'我的菜谱',orders:'饮食计划',shop:'采购清单',mine:'我的'};
 var EMOJIS=['🍖','🍗','🍳','🐟','🍤','🥩','🌶️','🥦','🥬','🍆','🥕','🥔','🍅','🥚','🍲','🥣','🍚','🍜','🥟','🍛','🍮','🥤','🍊','🍉','🍰','🧋'];
-var APP_VER='40';
+var APP_VER='43';
 var KEY='homeOrder.v2';
 
 /* ================= 工具 ================= */
@@ -1322,7 +1342,7 @@ function renderHome(){
 }
 function matchDish(d,q){
   q=String(q||'').toLowerCase();if(!q)return true;
-  var hay=(d.name+' '+(d.tags||[]).join(' ')+' '+(d.ing||[]).map(function(g){return g.n;}).join(' ')+' '+d.cat).toLowerCase();
+  var hay=(d.name+' '+(d.tags||[]).join(' ')+' '+(d.ing||[]).map(function(g){return g.n;}).join(' ')+' '+(d.aux||[]).map(function(g){return g.n;}).join(' ')+' '+d.cat).toLowerCase();
   return hay.indexOf(q)>=0;
 }
 function dishListHtml(){
@@ -2231,6 +2251,7 @@ function openSheet(html,tall){
   sheetEl.classList.add('on');
   sheetOpen=true;
   document.body.style.overflow='hidden';
+  document.documentElement.classList.add('sheet-open');
 }
 function closeSheet(){
   sheetEl.classList.remove('tall');
@@ -2239,12 +2260,14 @@ function closeSheet(){
   sheetEl.classList.remove('on');
   sheetOpen=false;
   document.body.style.overflow='';
+  document.documentElement.classList.remove('sheet-open');
   var a=document.activeElement;
   if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))a.blur();
   document.documentElement.style.setProperty('--kb','0px');
   wheelT=null;
 }
 maskEl.addEventListener('click',closeSheet);
+maskEl.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 
 function toast(msg){
   var t=document.getElementById('toast');
@@ -2359,6 +2382,11 @@ function openDishPage(id,fromOrderId){
       '<div class="cn"><b>'+esc(g.n)+'</b></div>'+
       '<span style="font-size:13px;color:#5F6B59">'+(typeof g.a==='number'&&g.a>0?fmtNum(g.a)+' ':'')+esc(g.u||'')+'</span></div>';
   }).join('');
+  var auxHtml=(d.aux||[]).filter(function(g){return g.n;}).map(function(g,i){
+    return '<div class="ci"><div class="ct" style="font-size:11px;font-weight:700">'+(i+1)+'</div>'+
+      '<div class="cn"><b>'+esc(g.n)+'</b></div>'+
+      '<span style="font-size:12.5px;color:#93A08B">'+(typeof g.a==='number'&&g.a>0?fmtNum(g.a)+' ':'')+esc(g.u||'')+'</span></div>';
+  }).join('');
   var steps=(d.steps||[]).filter(function(st){return (st.t&&st.t.trim())||st.img;});
   var stepsHtml=steps.length?'<div class="dp-sec">制作步骤</div>'+steps.map(function(st,i){
     return '<div class="dp-step"><div class="dp-step-t">步骤 '+(i+1)+'</div>'+
@@ -2375,6 +2403,7 @@ function openDishPage(id,fromOrderId){
       '<div><span class="dp-cat">'+esc(c.e)+' '+esc(d.cat)+'</span></div>'+
       (d.desc?'<div class="dp-desc">'+esc(d.desc)+'</div>':'')+
       (ing?'<div class="dp-sec">需要食材</div><div class="dp-ing">'+ing+'</div>':'')+
+      (auxHtml?'<div class="dp-sec">辅料<span class="sh">不进采购单</span></div><div class="dp-ing aux">'+auxHtml+'</div>':'')+
       stepsHtml+gal+
     '</div>';
   var nt=document.getElementById('dpNavT');if(nt)nt.textContent=d.name||'';
@@ -2510,7 +2539,7 @@ function sheetCheckout(){
 var draft=null;
 function sheetDishForm(id){
   var d=id?dishOf(id):null;
-  draft=d?JSON.parse(JSON.stringify(d)):{id:'',name:'',emoji:'🍲',cat:'荤菜',time:20,tags:[],ing:[{n:'',a:1,u:'份'}]};
+  draft=d?JSON.parse(JSON.stringify(d)):{id:'',name:'',emoji:'🍲',cat:'荤菜',time:20,tags:[],ing:[{n:'',a:1,u:'份'}],aux:[]};
   renderDishForm();
 }
 function viewLast(sel){
@@ -2540,6 +2569,60 @@ function efShow(on){
   if(on){el.classList.add('on');document.body.style.overflow='hidden';}
   else{el.classList.remove('on');document.getElementById('efScroll').innerHTML='';document.getElementById('efFabs').innerHTML='';document.body.style.overflow='';}
 }
+var UNITS=[
+  ['重量',['克','千克','斤','公斤','两','毫克']],
+  ['体积',['毫升','升']],
+  ['数量',['个','只','根','块','颗','粒','瓣','朵','片','段','条','尾','把','串','棵','头','节','支','份','张','结']],
+  ['容器与包装',['袋','包','盒','瓶','罐','听','板','盘','盆','桶','杯','碗','箱','筐','篮','扎','卷','碟']],
+  ['烹饪用量',['勺','匙','小勺','大勺','撮','少许','适量']]
+];
+var unitDraft=null;
+function unitRowOf(k,i){
+  var arr=(k==='aux'?(draft.aux||[]):(draft.ing||[]));
+  return arr[i]||null;
+}
+function unitListHtml(){
+  var q=(document.getElementById('unitQ')||{}).value||'';
+  q=q.trim();
+  var cur=unitDraft?((unitRowOf(unitDraft.k,unitDraft.idx)||{}).u||''):'';
+  var hit=0,out='';
+  if(q){
+    var exact=false;
+    UNITS.forEach(function(g){g[1].forEach(function(u){if(u===q)exact=true;});});
+    if(!exact)out+='<div class="uchips" style="margin-bottom:6px"><button class="uchip custom" data-act="unitSet" data-v="'+esc(q)+'">使用「'+esc(q)+'」</button></div>';
+  }
+  UNITS.forEach(function(g){
+    var list=g[1].filter(function(u){return !q||u.indexOf(q)>=0;});
+    if(!list.length)return;
+    hit+=list.length;
+    out+='<div class="ugrp"><div class="gt"><i></i>'+g[0]+'</div><div class="uchips">'+list.map(function(u){
+      return '<button class="uchip '+(u===cur?'on':'')+'" data-act="unitSet" data-v="'+esc(u)+'">'+esc(u)+'</button>';
+    }).join('')+'</div></div>';
+  });
+  if(!hit&&!q)out='<div style="font-size:12.5px;color:#A4B09B;padding:10px 0">直接在上面输入单位也行</div>';
+  return out;
+}
+function renderUnitList(){
+  var box=document.getElementById('unitList');
+  if(box)box.innerHTML=unitListHtml();
+}
+function sheetUnit(kind,idx){
+  unitDraft={k:kind,idx:idx};
+  var row=unitRowOf(kind,idx)||{};
+  openSheet('<div class="sh-head"><h3>选择单位'+(row.n?' · '+esc(row.n):'')+'</h3><button class="x" data-act="closeSheet">✕</button></div>'+
+    '<div class="sh-body"><div class="usearch"><input class="inp" id="unitQ" placeholder="搜索或输入单位" autocomplete="off"></div>'+
+    '<div id="unitList">'+unitListHtml()+'</div>'+
+    '<div style="font-size:11px;color:#B3BFA9;padding:14px 0 6px;line-height:1.7">单位只影响显示，写「份 / 适量 / 少许」这种最省事</div></div>');
+  renderUnitList();
+}
+function unitSet(v){
+  if(!unitDraft)return;
+  var row=unitRowOf(unitDraft.k,unitDraft.idx);
+  if(row)row.u=v;
+  unitDraft=null;
+  closeSheet();
+  renderDishForm();
+}
 function renderDishForm(notice){
   var isNew=!draft.id;
   var sc=document.getElementById('efScroll');
@@ -2564,8 +2647,16 @@ function renderDishForm(notice){
     return '<div class="ef-ing-row"><i class="ef-num">'+(i+1)+'</i>'+
       '<input class="ef-in n" data-ig="'+i+'" data-f="n" value="'+esc(g.n||'')+'" placeholder="食材名">'+
       '<input class="ef-in a" data-ig="'+i+'" data-f="a" type="number" step="0.5" value="'+(g.a||'')+'" placeholder="量">'+
-      '<input class="ef-in u" data-ig="'+i+'" data-f="u" value="'+esc(g.u||'')+'" placeholder="单位">'+
+      '<button type="button" class="ef-unit'+(g.u?'':' empty')+'" data-act="pickUnit" data-k="ing" data-i="'+i+'">'+esc(g.u||'单位')+'</button>'+
       '<button class="ef-x" data-act="delIng" data-i="'+i+'">✕</button></div>';
+  }).join('');
+
+  var aux=(draft.aux||[]).map(function(g,i){
+    return '<div class="ef-ing-row"><i class="ef-num">'+(i+1)+'</i>'+
+      '<input class="ef-in n" data-ag="'+i+'" data-f="n" value="'+esc(g.n||'')+'" placeholder="辅料名，如 生抽">'+
+      '<input class="ef-in a" data-ag="'+i+'" data-f="a" type="number" step="0.5" value="'+(g.a||'')+'" placeholder="量">'+
+      '<button type="button" class="ef-unit'+(g.u?'':' empty')+'" data-act="pickUnit" data-k="aux" data-i="'+i+'">'+esc(g.u||'单位')+'</button>'+
+      '<button class="ef-x" data-act="delAux" data-i="'+i+'">✕</button></div>';
   }).join('');
 
   var steps=(draft.steps||[]).map(function(st,i){
@@ -2592,6 +2683,10 @@ function renderDishForm(notice){
       '<div class="dp-sec">需要食材</div>'+
       '<div class="ef-ing">'+ing+'</div>'+
       '<button class="ef-add" data-act="addIng">＋ 添加食材</button>'+
+      '<div class="dp-sec">辅料<span class="sh">不进采购单</span></div>'+
+      (aux?'<div class="ef-ing aux">'+aux+'</div>':'')+
+      '<button class="ef-add" data-act="addAux">＋ 添加辅料</button>'+
+      '<div class="ef-hint">葱姜蒜、生抽、香料这类家里常备、不用买的，写在这里就不会算进采购清单</div>'+
       '<div class="dp-sec">制作步骤</div>'+
       (steps||'<div style="font-size:12.5px;color:#A4B09B;padding:2px 0 4px">还没有步骤，点下面添加，每步都能配一张图</div>')+
       '<button class="ef-add" data-act="addStep">＋ 添加步骤</button>'+
@@ -2612,6 +2707,7 @@ function readDishForm(){
   var n=document.getElementById('dfName');
   if(n)draft.name=n.value.trim();
   draft.ing.forEach(function(g){g.n=(g.n||'').trim();g.u=(g.u||'').trim();g.a=Number(g.a)||0;});
+  (draft.aux||[]).forEach(function(g){g.n=(g.n||'').trim();g.u=(g.u||'').trim();g.a=Number(g.a)||0;});
   draft.steps=draft.steps||[];
   var sts=document.querySelectorAll('[data-step]');
   for(var i=0;i<sts.length;i++){
@@ -3398,6 +3494,19 @@ document.addEventListener('click',function(e){
         setTimeout(function(){viewLast('.ef-ing-row .ef-in.n');},40);
       })(parseInt(el.getAttribute('data-i'),10));
       break;
+    case 'pickUnit':
+      readDishForm();
+      sheetUnit(el.getAttribute('data-k')==='aux'?'aux':'ing',parseInt(el.getAttribute('data-i'),10));
+      break;
+    case 'unitSet': unitSet(v); break;
+    case 'addAux':
+      readDishForm();draft.aux=draft.aux||[];draft.aux.push({n:'',a:1,u:'份'});renderDishForm();
+      setTimeout(function(){viewLast('.ef-ing.aux .ef-in.n');},40);
+      break;
+    case 'delAux':
+      readDishForm();
+      (function(idx){draft.aux=draft.aux||[];draft.aux.splice(idx,1);renderDishForm();})(parseInt(el.getAttribute('data-i'),10));
+      break;
     case 'saveDish': saveDish(); break;
     case 'delDish':
       askConfirm('删除这道菜？','删除',function(){
@@ -3605,6 +3714,12 @@ document.addEventListener('input',function(e){
     var i=parseInt(el.getAttribute('data-ig'),10),f=el.getAttribute('data-f');
     if(draft&&draft.ing[i]){draft.ing[i][f]=f==='a'?parseFloat(el.value)||0:el.value;}
   }
+  if(el.hasAttribute&&el.hasAttribute('data-ag')){
+    var ai=parseInt(el.getAttribute('data-ag'),10),af=el.getAttribute('data-f');
+    draft.aux=draft.aux||[];
+    if(draft.aux[ai]){draft.aux[ai][af]=af==='a'?parseFloat(el.value)||0:el.value;}
+  }
+  if(el.id==='unitQ'){renderUnitList();return;}
   if(el.id==='dishSearch'){
     state.q=el.value;
     var box=document.getElementById('sbox');
@@ -3654,6 +3769,7 @@ function saveDish(){
   draft.desc=String(draft.desc||'').trim();
   draft.ing=draft.ing.filter(function(g){return g.n;});
   if(!draft.ing.length)draft.ing=[{n:draft.name,a:0,u:'适量'}];
+  draft.aux=(draft.aux||[]).filter(function(g){return g.n;});
   draft.steps=(draft.steps||[]).filter(function(st){return (st.t&&st.t.trim())||st.img;})
     .map(function(st){return {t:(st.t||'').trim(),img:st.img||''};});
   draft.imgs=(draft.imgs||[]).slice(0,10);
